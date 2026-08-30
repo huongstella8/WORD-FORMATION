@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1 — Word Form Practice</title>
+<style>
+  :root{
+    --navy:#1F3864; --blue:#2E5496; --accent:#C55A11; --light:#DCE6F2; --light2:#EEF3FA;
+    --grey:#F2F2F2; --green:#2e7d32; --greenbg:#e6f4ea; --red:#c62828; --redbg:#fdeaea;
+    --line:#c7d3e6;
+  }
+  *{box-sizing:border-box}
+  body{font-family:'Segoe UI',Calibri,Arial,sans-serif;color:#222;margin:0;background:#f6f8fb;line-height:1.5}
+  .wrap{max-width:940px;margin:0 auto;padding:22px}
+  header.doc{background:var(--navy);color:#fff;border-radius:12px;padding:22px 26px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  header.doc .brand{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#9fb2d8;font-weight:700;margin-bottom:8px}
+  header.doc h1{margin:0 0 2px;font-size:26px;letter-spacing:.3px}
+  header.doc .sub{color:#cdd8ee;font-size:14px;margin-bottom:16px}
+  .idrow{display:flex;flex-wrap:wrap;gap:14px}
+  .idrow .field{flex:1;min-width:230px}
+  .idrow label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#b9c6e2;margin-bottom:4px}
+  .idrow input{width:100%;padding:9px 11px;border:none;border-radius:7px;font-size:15px}
+  .meta{margin-top:12px;font-size:13px;color:#c5d1ea}
+
+  section.ex{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:20px 0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .ex h2{color:var(--blue);font-size:19px;margin:0 0 4px;border-left:5px solid var(--accent);padding-left:10px}
+  .ex .instr{font-size:14px;color:#555;margin:0 0 14px;padding-left:15px}
+  .ex ol{margin:0;padding-left:26px}
+  .ex ol li{margin:9px 0}
+  input.blank{border:none;border-bottom:2px solid #9db0cc;background:var(--light2);font-size:15px;padding:3px 6px;min-width:120px;border-radius:4px 4px 0 0;font-family:inherit}
+  input.blank:focus{outline:none;border-bottom-color:var(--accent);background:#fff}
+  .kw{background:var(--navy);color:#fff;font-weight:700;font-size:12px;padding:2px 7px;border-radius:5px;letter-spacing:.5px}
+  .vi{font-style:italic;color:#333}
+  .arrow{color:var(--accent);font-weight:700;margin:0 4px}
+
+  table.fam{border-collapse:collapse;width:100%;font-size:14px}
+  table.fam th{background:var(--navy);color:#fff;padding:7px 8px;text-align:left;font-weight:600}
+  table.fam td{border:1px solid var(--line);padding:6px 8px}
+  table.fam tr:nth-child(even) td{background:var(--grey)}
+  table.fam td.dash{color:#999;text-align:center}
+  table.fam input.blank{min-width:95px;width:96%}
+
+  .ok{color:var(--green)} .bad{color:var(--red)}
+  input.correct{background:var(--greenbg)!important;border-bottom-color:var(--green)!important}
+  input.wrong{background:var(--redbg)!important;border-bottom-color:var(--red)!important}
+  .corr{font-size:12px;color:var(--green);margin-left:6px;font-weight:600}
+
+  textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:inherit;font-size:15px;resize:vertical}
+  .chips{margin:8px 0 2px}
+  .chip{display:inline-block;background:var(--light);color:var(--navy);font-size:13px;font-weight:600;padding:3px 9px;border-radius:20px;margin:3px 4px 3px 0}
+  .chip.used{background:var(--green);color:#fff}
+
+  .checklist{margin-top:14px;background:var(--light2);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+  .checklist h4{margin:0 0 8px;color:var(--navy);font-size:15px}
+  .checklist label{display:flex;align-items:flex-start;gap:9px;font-size:14px;margin:7px 0;cursor:pointer}
+  .checklist input[type=checkbox]{width:17px;height:17px;margin-top:2px;accent-color:var(--accent);flex:none}
+  .checklist .cnt{font-size:13px;color:#666;margin-top:6px;font-weight:600}
+
+  .bar{position:sticky;bottom:0;background:rgba(246,248,251,.96);backdrop-filter:blur(4px);padding:14px 0;margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line)}
+  button{font-family:inherit;font-size:15px;font-weight:600;border:none;border-radius:8px;padding:11px 20px;cursor:pointer;transition:.15s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#a9490d}
+  .btn-sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .btn-sec:hover{background:var(--light2)}
+  .btn-ghost{background:#eef1f5;color:#444}
+  .warn{color:var(--red);font-weight:600;font-size:14px;align-self:center}
+
+  #reportArea,#redoArea{display:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;margin:20px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  #reportArea h2{color:var(--navy);margin-top:0}
+  .rpt-head{border-bottom:3px solid var(--navy);padding-bottom:12px;margin-bottom:16px}
+  .rpt-head .who{font-size:20px;font-weight:700;color:var(--navy)}
+  .rpt-head .em{color:#555;font-size:14px}
+  .scorebig{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:16px 0}
+  .donut{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%), #e3e8ef 0);display:grid;place-items:center}
+  .donut span{width:88px;height:88px;background:#fff;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--navy)}
+  table.rpt{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+  table.rpt th{background:var(--blue);color:#fff;padding:8px;text-align:left}
+  table.rpt td{border:1px solid var(--line);padding:7px 8px;vertical-align:top}
+  table.rpt tr:nth-child(even) td{background:var(--grey)}
+  td.yes{color:var(--green);font-weight:700;text-align:center}
+  td.no{color:var(--red);font-weight:700;text-align:center}
+  .yourbad{color:var(--red)} .yourgood{color:var(--green)}
+  h3.sec{color:var(--navy);font-size:16px;margin:20px 0 4px;border-bottom:2px solid var(--light);padding-bottom:4px}
+  .diag{background:var(--light2);border-left:6px solid var(--accent);border-radius:8px;padding:14px 16px;margin:14px 0}
+  .diag h3{margin:0 0 8px;color:var(--navy);font-size:16px}
+  .diag ul{margin:6px 0 0;padding-left:20px}
+  .grade-tag{font-weight:800;padding:3px 12px;border-radius:20px;color:#fff}
+
+  #redoArea{border-left:8px solid var(--red)}
+  #redoArea h2{color:var(--red);margin-top:0}
+  .redo-score{font-size:34px;font-weight:800;color:var(--red)}
+  .redo-tips{background:var(--redbg);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:14px}
+  .redo-tips ul{margin:6px 0 0;padding-left:20px}
+
+  footer{text-align:center;color:#8a97a8;font-size:12px;padding:26px 0}
+
+  @media print{
+    body{background:#fff}
+    .wrap{max-width:100%;padding:0}
+    .noprint,.bar,header.doc,section.ex,footer,#redoArea{display:none!important}
+    #reportArea{display:block!important;border:none;box-shadow:none;padding:0;margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="doc">
+    <div class="brand">Huong Stella Paradigm</div>
+    <h1>Day 1 — Personality &amp; Feelings</h1>
+    <div class="sub">Word Form Practice · The four word forms + the -ed / -ing contrast</div>
+    <div class="idrow">
+      <div class="field"><label>Full name</label><input id="stuName" type="text" placeholder="Nguyễn Văn A"></div>
+      <div class="field"><label>Email</label><input id="stuEmail" type="email" placeholder="student@email.com"></div>
+    </div>
+    <div class="meta">30-Day Word Form Correction Challenge · Scored points: <b>47</b> (Ex 1–4). Ex 5 translation &amp; Ex 6 writing are not scored. Pass mark to unlock the answer key: <b>65%</b>.</div>
+  </header>
+
+  <!-- EX1 -->
+  <section class="ex" id="ex1">
+    <h2>Exercise 1 — Complete the word family</h2>
+    <p class="instr">Type the missing form. Cells marked “—” have no common everyday form (already filled).</p>
+    <table class="fam"><thead><tr><th>#</th><th>Noun</th><th>Verb</th><th>Adjective</th><th>Adverb</th></tr></thead>
+    <tbody id="ex1body"></tbody></table>
+  </section>
+
+  <!-- EX2 -->
+  <section class="ex" id="ex2">
+    <h2>Exercise 2 — Form-selection gap-fill</h2>
+    <p class="instr">Write the correct form of the word in <b>BRACKETS</b>.</p>
+    <ol id="ex2list"></ol>
+  </section>
+
+  <!-- EX3 -->
+  <section class="ex" id="ex3">
+    <h2>Exercise 3 — Error correction</h2>
+    <p class="instr">Each sentence has ONE wrong word form. Type only the <b>corrected word</b>.</p>
+    <ol id="ex3list"></ol>
+  </section>
+
+  <!-- EX4 -->
+  <section class="ex" id="ex4">
+    <h2>Exercise 4 — Key-word sentence transformation</h2>
+    <p class="instr">Rewrite each sentence using the <b>CAPITALISED</b> word (2–5 words) so the meaning stays the same. Grading checks that the correct form of the key word is used.</p>
+    <ol id="ex4list"></ol>
+  </section>
+
+  <!-- EX5 -->
+  <section class="ex" id="ex5">
+    <h2>Exercise 5 — Translation <span style="font-size:13px;color:#888;font-weight:400">(not scored · suggested answers provided)</span></h2>
+    <p class="instr">Dịch sang tiếng Anh, chú ý <b>đúng dạng từ</b>. Bài dịch <b>không tính vào điểm</b>; khi đạt 65% bạn sẽ thấy <b>đáp án gợi ý</b> để tự đối chiếu.</p>
+    <ol id="ex5list"></ol>
+  </section>
+
+  <!-- EX6 -->
+  <section class="ex" id="ex6">
+    <h2>Exercise 6 — Free production <span style="font-size:13px;color:#888;font-weight:400">(not scored · self-assessment)</span></h2>
+    <p class="instr">Write 5–7 sentences about your personality and studies. Use at least <b>SIX</b> of the target words in the correct form.</p>
+    <div class="chips" id="ex6chips"></div>
+    <textarea id="ex6text" placeholder="I am quite an ambitious and determined student..."></textarea>
+    <div class="checklist">
+      <h4>Self-assessment checklist — tick each statement that is true of your paragraph</h4>
+      <div id="ex6check"></div>
+      <div class="cnt" id="ex6cnt">0 / 7 ticked</div>
+    </div>
+  </section>
+
+  <div class="bar noprint">
+    <button class="btn-primary" onclick="grade()">✓ Grade my answers</button>
+    <button class="btn-sec" onclick="printReport()">🖨 Print / Save report as PDF</button>
+    <button class="btn-sec" onclick="downloadReport()">⬇ Download report (.html)</button>
+    <button class="btn-ghost" onclick="resetAll()">↺ Reset</button>
+    <span id="warnMsg" class="warn"></span>
+  </div>
+
+  <div id="redoArea"></div>
+  <div id="reportArea"></div>
+
+  <footer>Huong Stella Paradigm · 30-Day Word Form Correction Challenge — Day 1</footer>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const EX1 = [
+ [{t:"1"},{t:"ambition"},{d:1},{b:"e1_1a",a:["ambitious"],tag:"adj"},{b:"e1_1b",a:["ambitiously"],tag:"adv"}],
+ [{t:"2"},{b:"e1_2n",a:["confidence"],tag:"noun"},{d:1},{t:"confident"},{b:"e1_2adv",a:["confidently"],tag:"adv"}],
+ [{t:"3"},{t:"creativity"},{b:"e1_3v",a:["create"],tag:"verb"},{b:"e1_3adj",a:["creative"],tag:"adj"},{t:"creatively"}],
+ [{t:"4"},{b:"e1_4n",a:["imagination"],tag:"noun"},{t:"imagine"},{t:"imaginative"},{b:"e1_4adv",a:["imaginatively"],tag:"adv"}],
+ [{t:"5"},{t:"excitement"},{b:"e1_5v",a:["excite"],tag:"verb"},{b:"e1_5adj",a:["exciting"],tag:"eding",pre:"excited / "},{d:1}],
+ [{t:"6"},{b:"e1_6n",a:["boredom"],tag:"noun"},{t:"bore"},{b:"e1_6adj",a:["bored"],tag:"eding",post:" / boring"},{d:1}],
+ [{t:"7"},{t:"honesty"},{d:1},{b:"e1_7adj",a:["honest"],tag:"adj"},{b:"e1_7adv",a:["honestly"],tag:"adv"}],
+ [{t:"8"},{b:"e1_8n",a:["sympathy"],tag:"noun"},{t:"sympathise"},{b:"e1_8adj",a:["sympathetic"],tag:"adj"},{t:"sympathetically"}],
+ [{t:"9"},{t:"patience"},{d:1},{b:"e1_9adj",a:["patient"],tag:"adj"},{b:"e1_9adv",a:["patiently"],tag:"adv"}],
+ [{t:"10"},{b:"e1_10n",a:["determination"],tag:"noun"},{t:"determine"},{t:"determined"},{d:1}],
+];
+const EX2 = [
+ {pre:"She works with great ",post:". (PATIENT)",a:["patience"],tag:"noun"},
+ {pre:"He answered all the questions ",post:". (CONFIDENCE)",a:["confidently"],tag:"adv"},
+ {pre:"Thank you — that was a very ",post:" gift. (GENEROSITY)",a:["generous"],tag:"adj"},
+ {pre:"Her ",post:" to become a doctor never faded. (DETERMINE)",a:["determination"],tag:"noun"},
+ {pre:"The children were ",post:" by the magician's tricks. (AMUSE)",a:["amused"],tag:"eding"},
+ {pre:"It was a deeply ",post:" film; I nearly fell asleep. (BORE)",a:["boring"],tag:"eding"},
+ {pre:"We were all ",post:" about the exam results. (ANXIETY)",a:["anxious"],tag:"adj"},
+ {pre:"You must ",post:" on your teammates during a match. (RELIABLE)",a:["rely"],tag:"verb"},
+ {pre:"His ",post:" solved a problem no one else could. (CREATE)",a:["creativity","creativeness"],tag:"noun"},
+ {pre:"She smiled ",post:" and thanked everyone. (HAPPY)",a:["happily"],tag:"adv"},
+ {pre:"I felt so ",post:" when I forgot his name in front of everyone. (EMBARRASS)",a:["embarrassed"],tag:"eding"},
+ {pre:"The instructions were ",post:"; nobody understood them. (CONFUSE)",a:["confusing"],tag:"eding"},
+];
+const EX3 = [
+ {s:"My sister is a very ambition person; she wants to run her own company.",a:["ambitious"],tag:"adj"},
+ {s:"He behaved very calm during the emergency.",a:["calmly"],tag:"adv"},
+ {s:"The end of the story was really surprised.",a:["surprising"],tag:"eding"},
+ {s:"I admire her honest and her kindness.",a:["honesty"],tag:"noun"},
+ {s:"They dealt with the crisis very confident.",a:["confidently"],tag:"adv"},
+ {s:"We were very boring during the long flight.",a:["bored"],tag:"eding"},
+ {s:"Please be patients — the doctor will see you soon.",a:["patient"],tag:"adj"},
+ {s:"His imaginative helped him write wonderful stories.",a:["imagination"],tag:"noun"},
+];
+const EX4 = [
+ {before:"He is a very patient teacher.",kw:"PATIENCE",req:["patience"],tag:"noun"},
+ {before:"The results made everyone disappointed.",kw:"DISAPPOINTING",req:["disappointing"],tag:"eding"},
+ {before:"She spoke in a confident way.",kw:"CONFIDENTLY",req:["confidently"],tag:"adv"},
+ {before:"His plan showed a lot of imagination.",kw:"IMAGINATIVE",req:["imaginative"],tag:"adj"},
+ {before:"I was bored by the lecture.",kw:"BORING",req:["boring"],tag:"eding"},
+ {before:"Her ambition is very strong.",kw:"AMBITIOUS",req:["ambitious"],tag:"adj"},
+ {before:"We felt very anxious before the interview.",kw:"ANXIETY",req:["anxiety","anxious"],tag:"noun"},
+ {before:"He is not honest.",kw:"HONESTY",req:["honesty"],tag:"noun"},
+];
+const EX5 = [
+ {vi:"Cô ấy là một người rất tham vọng và tự tin.",sug:"She is a very ambitious and confident person."},
+ {vi:"Anh ấy đã trả lời câu hỏi một cách trung thực.",sug:"He answered the question(s) honestly."},
+ {vi:"Sự kiên nhẫn của thầy giáo khiến học sinh yêu quý thầy.",sug:"The teacher's patience makes the students love him."},
+ {vi:"Bộ phim rất nhàm chán nên tôi cảm thấy buồn ngủ.",sug:"The film was very boring, so I felt sleepy."},
+ {vi:"Tôi rất ngạc nhiên trước kết quả của mình.",sug:"I was very surprised at my (own) results."},
+ {vi:"Trí tưởng tượng của cô ấy giúp cô viết những câu chuyện tuyệt vời.",sug:"Her imagination helps her (to) write wonderful stories."},
+ {vi:"Chúng tôi cảm thấy lo lắng trước kỳ thi.",sug:"We felt anxious before the exam."},
+ {vi:"Lòng rộng lượng của anh ấy đã giúp đỡ rất nhiều người.",sug:"His generosity has helped a lot of people."},
+];
+const EX6_TARGETS = ["ambition","confidence","patient","creative","honest","determined","excited","frustrated","anxious","reliable"];
+const EX6_FORMS = {ambition:["ambition","ambitious","ambitiously"],confidence:["confidence","confident","confidently"],patient:["patient","patience","patiently"],creative:["creative","creativity","creatively","create"],honest:["honest","honesty","honestly"],determined:["determined","determination","determine"],excited:["excited","exciting","excitement","excite"],frustrated:["frustrated","frustrating","frustration","frustrate"],anxious:["anxious","anxiety","anxiously"],reliable:["reliable","reliability","reliably","rely"]};
+const EX6_CHECK = [
+ "My paragraph is on topic (my personality and my studies).",
+ "I wrote at least five complete sentences.",
+ "I used at least SIX target words from the list above.",
+ "I used at least one -ed and one -ing feeling adjective correctly (e.g. “I was excited; the topic is exciting”).",
+ "Every adjective and adverb is in the correct form for its place in the sentence.",
+ "I checked spelling, capital letters and full stops.",
+ "I read my paragraph aloud and it sounds natural.",
+];
+const TAG_LABEL = {adj:"Adjective forms",adv:"Adverb forms (-ly)",noun:"Noun forms",verb:"Verb forms",eding:"-ed / -ing feeling adjectives"};
+const CLASS_LABEL = {adj:"adjective",adv:"adverb",noun:"noun",verb:"verb",eding:"-ed/-ing adjective"};
+
+/* ---------- RENDER ---------- */
+function el(tag,attrs,html){const e=document.createElement(tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
+function blankInput(id){return '<input class="blank" id="'+id+'" autocomplete="off" spellcheck="false">';}
+const e1body=document.getElementById('ex1body');
+EX1.forEach(row=>{const tr=el('tr');row.forEach(c=>{const td=el('td');if(c.t!=null){td.textContent=c.t;}else if(c.d){td.className='dash';td.textContent='—';}else{td.innerHTML=(c.pre||'')+blankInput(c.b)+(c.post||'');}tr.appendChild(td);});e1body.appendChild(tr);});
+const e2=document.getElementById('ex2list');
+EX2.forEach((q,i)=>{e2.appendChild(el('li',{},q.pre+blankInput('e2_'+i)+q.post));});
+const e3=document.getElementById('ex3list');
+EX3.forEach((q,i)=>{e3.appendChild(el('li',{},q.s+'<br>'+blankInput('e3_'+i)));});
+const e4=document.getElementById('ex4list');
+EX4.forEach((q,i)=>{e4.appendChild(el('li',{},q.before+' &nbsp;<span class="kw">'+q.kw+'</span><br><span class="arrow">→</span> <input class="blank" id="e4_'+i+'" style="min-width:340px" autocomplete="off" spellcheck="false">'));});
+const e5=document.getElementById('ex5list');
+EX5.forEach((q,i)=>{e5.appendChild(el('li',{},'<span class="vi">'+q.vi+'</span><br><span class="arrow">→</span> <input class="blank" id="e5_'+i+'" style="min-width:420px" autocomplete="off" spellcheck="false"><span class="corr" id="sug5_'+i+'"></span>'));});
+const e6c=document.getElementById('ex6chips');
+EX6_TARGETS.forEach(w=>{e6c.appendChild(el('span',{class:'chip',id:'chip_'+w},w));});
+const e6check=document.getElementById('ex6check');
+EX6_CHECK.forEach((txt,i)=>{const lab=el('label',{},'<input type="checkbox" class="e6c" id="e6c_'+i+'" onchange="countChecks()"><span>'+txt+'</span>');e6check.appendChild(lab);});
+function countChecks(){const n=document.querySelectorAll('.e6c:checked').length;document.getElementById('ex6cnt').textContent=n+' / '+EX6_CHECK.length+' ticked';}
+
+/* ---------- GRADING ---------- */
+function norm(s){return (s||'').toLowerCase().trim().replace(/[.,;:!?"'’`()]/g,'').replace(/\s+/g,' ');}
+function hasWord(text,w){return new RegExp('(^|[^a-z])'+w.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&')+'([^a-z]|$)','i').test(text);}
+function esc(s){return (s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function setMark(id,ok){const inp=document.getElementById(id);if(!inp)return;inp.classList.remove('correct','wrong');inp.classList.add(ok?'correct':'wrong');}
+function clearMarks(){document.querySelectorAll('input.blank').forEach(i=>i.classList.remove('correct','wrong'));document.querySelectorAll('.corr').forEach(c=>c.textContent='');}
+
+let RESULT=null;
+
+function grade(){
+  const name=document.getElementById('stuName').value.trim();
+  const email=document.getElementById('stuEmail').value.trim();
+  const warn=document.getElementById('warnMsg');
+  warn.textContent=(!name||!email)?'⚠ Please enter your full name and email before grading.':'';
+
+  clearMarks();
+  document.getElementById('reportArea').style.display='none';
+  document.getElementById('redoArea').style.display='none';
+
+  const scored=[]; const tagErr={};
+  function addTag(tag){if(tag)tagErr[tag]=(tagErr[tag]||0)+1;}
+
+  EX1.forEach((row,ri)=>row.forEach(c=>{if(c.b){const raw=document.getElementById(c.b).value;const v=norm(raw);const ok=c.a.some(a=>norm(a)===v);setMark(c.b,ok);if(!ok)addTag(c.tag);scored.push({ex:"Ex 1 — Word families",label:"Row "+(ri+1)+" · "+CLASS_LABEL[c.tag],id:c.b,your:raw,correct:c.a[0],ok});}}));
+  EX2.forEach((q,i)=>{const id='e2_'+i;const raw=document.getElementById(id).value;const ok=q.a.some(a=>norm(a)===norm(raw));setMark(id,ok);if(!ok)addTag(q.tag);scored.push({ex:"Ex 2 — Gap-fill",label:"Item "+(i+1),id,your:raw,correct:q.a[0],ok});});
+  EX3.forEach((q,i)=>{const id='e3_'+i;const raw=document.getElementById(id).value;const ok=q.a.some(a=>norm(a)===norm(raw));setMark(id,ok);if(!ok)addTag(q.tag);scored.push({ex:"Ex 3 — Error correction",label:"Item "+(i+1),id,your:raw,correct:q.a[0],ok});});
+  EX4.forEach((q,i)=>{const id='e4_'+i;const raw=document.getElementById(id).value;const n=norm(raw);const ok=n.length>0&&q.req.some(w=>hasWord(n,norm(w)));setMark(id,ok);if(!ok)addTag(q.tag);scored.push({ex:"Ex 4 — Transformation",label:"Item "+(i+1),id,your:raw,correct:"use “"+q.req[0]+"”",ok});});
+
+  const perEx={};
+  scored.forEach(r=>{perEx[r.ex]=perEx[r.ex]||{s:0,t:0};perEx[r.ex].t++;if(r.ok)perEx[r.ex].s++;});
+  const parts=Object.keys(perEx).map(k=>({name:k,s:perEx[k].s,t:perEx[k].t}));
+  const total=scored.filter(r=>r.ok).length;
+  const max=scored.length; // 47
+  const pct=Math.round(total/max*100);
+
+  const trans=EX5.map((q,i)=>({vi:q.vi,your:document.getElementById('e5_'+i).value,sug:q.sug}));
+
+  const txt=norm(document.getElementById('ex6text').value);
+  let used=0;EX6_TARGETS.forEach(w=>{const hit=EX6_FORMS[w].some(f=>hasWord(txt,norm(f)));document.getElementById('chip_'+w).classList.toggle('used',hit);if(hit)used++;});
+  const ticks=document.querySelectorAll('.e6c:checked').length;
+
+  const pass=pct>=65;
+  RESULT={name,email,scored,parts,total,max,pct,pass,trans,used,ticks,tagErr,when:new Date()};
+
+  if(pass){
+    scored.forEach(r=>{if(!r.ok){const inp=document.getElementById(r.id);if(inp){let sp=inp.parentNode.querySelector('.corr');if(!sp){sp=el('span',{class:'corr'});inp.parentNode.appendChild(sp);}sp.textContent=' ✓ '+r.correct;}}});
+    EX5.forEach((q,i)=>{document.getElementById('sug5_'+i).textContent=' 💡 '+q.sug;});
+    renderReport();
+    document.getElementById('reportArea').scrollIntoView({behavior:'smooth'});
+  }else{
+    renderRedo();
+    document.getElementById('redoArea').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function gradeBand(p){
+  if(p>=90)return{t:"Excellent",c:"#2e7d32"};
+  if(p>=75)return{t:"Good",c:"#2e7d32"};
+  if(p>=65)return{t:"Pass",c:"#C55A11"};
+  return{t:"Below pass",c:"#c62828"};
+}
+
+function renderRedo(){
+  const R=RESULT;
+  const wrongByEx=R.parts.map(p=>p.name.replace(/ —.*/,'')+': '+(p.t-p.s)+' to fix').join(' · ');
+  document.getElementById('redoArea').innerHTML=
+  '<h2>Not yet — please redo the exercises</h2>'+
+  '<p>Your score is <span class="redo-score">'+R.pct+'%</span> ('+R.total+' / '+R.max+'). '+
+  'You need <b>65%</b> to unlock the answer key and the detailed comparison report.</p>'+
+  '<p style="font-size:14px;color:#555">Wrong answers are highlighted in red above. The correct answers are hidden on purpose so you can rework them yourself.</p>'+
+  '<div class="redo-tips"><b>Where to focus:</b> '+esc(wrongByEx)+
+  '<ul><li>For each blank ask: “What <i>job</i> does this word do — noun, verb, adjective or adverb?” then choose the form.</li>'+
+  '<li>Feelings: “I am <i>bored</i> because the film is <i>boring</i>.” (-ed = how I feel · -ing = the cause).</li>'+
+  '<li>Check your endings: -tion / -ness / -ity = noun · -ous / -ful / -ive = adjective · -ly = adverb.</li></ul></div>'+
+  '<div style="margin-top:16px"><button class="btn-primary" onclick="softReset()">↻ Fix my answers &amp; grade again</button></div>';
+  document.getElementById('redoArea').style.display='block';
+}
+
+function renderReport(){
+  const R=RESULT;const band=gradeBand(R.pct);
+  const tags=Object.keys(R.tagErr).sort((a,b)=>R.tagErr[b]-R.tagErr[a]);
+  let diag = tags.length===0
+    ? '<p style="margin:0">No error pattern detected — strong control of word forms. 🎉</p>'
+    : '<p style="margin:0 0 6px">Most frequent error types (focus your review here):</p><ul>'+tags.map(tg=>'<li><b>'+(TAG_LABEL[tg]||tg)+'</b> — '+R.tagErr[tg]+' error'+(R.tagErr[tg]>1?'s':'')+'</li>').join('')+'</ul>';
+  if(R.tagErr['eding'])diag+='<p style="margin:8px 0 0"><b>Tip:</b> “I am <i>bored</i> because the film is <i>boring</i>.” -ed = how I feel; -ing = the cause.</p>';
+
+  const rows=R.parts.map(p=>'<tr><td>'+p.name+'</td><td style="text-align:center">'+p.s+' / '+p.t+'</td><td style="text-align:center">'+Math.round(p.s/p.t*100)+'%</td></tr>').join('');
+  const cmp=R.scored.map(r=>'<tr><td>'+r.ex.replace(/ —.*/,'')+' · '+r.label+'</td><td class="'+(r.ok?'yourgood':'yourbad')+'">'+(esc(r.your)||'—')+'</td><td>'+esc(r.correct)+'</td><td class="'+(r.ok?'yes':'no')+'">'+(r.ok?'✓':'✗')+'</td></tr>').join('');
+  const tr=R.trans.map(r=>'<tr><td style="font-style:italic">'+esc(r.vi)+'</td><td>'+(esc(r.your)||'—')+'</td><td>💡 '+esc(r.sug)+'</td></tr>').join('');
+
+  document.getElementById('reportArea').innerHTML=
+  '<div class="rpt-head"><div class="who">'+esc(R.name||'(no name)')+'</div>'+
+  '<div class="em">'+esc(R.email||'(no email)')+' · Day 1 — Personality &amp; Feelings · '+R.when.toLocaleString()+'</div></div>'+
+  '<div class="scorebig"><div class="donut" style="--p:'+R.pct+'"><span>'+R.pct+'%</span></div>'+
+  '<div><div style="font-size:15px;color:#555">Score (Ex 1–4)</div>'+
+  '<div style="font-size:30px;font-weight:800;color:var(--navy)">'+R.total+' / '+R.max+'</div>'+
+  '<div style="margin-top:6px"><span class="grade-tag" style="background:'+band.c+'">'+band.t+' · answer key unlocked</span></div></div></div>'+
+  '<table class="rpt"><thead><tr><th>Exercise</th><th style="text-align:center">Score</th><th style="text-align:center">%</th></tr></thead><tbody>'+rows+
+  '<tr style="font-weight:700"><td>TOTAL (scored)</td><td style="text-align:center">'+R.total+' / '+R.max+'</td><td style="text-align:center">'+R.pct+'%</td></tr></tbody></table>'+
+  '<h3 class="sec">Detailed comparison — your answers vs correct answers</h3>'+
+  '<table class="rpt"><thead><tr><th>Item</th><th>Your answer</th><th>Correct answer</th><th style="text-align:center">Result</th></tr></thead><tbody>'+cmp+'</tbody></table>'+
+  '<h3 class="sec">Exercise 5 — Translation (not scored · suggested answers)</h3>'+
+  '<table class="rpt"><thead><tr><th>Vietnamese</th><th>Your translation</th><th>Suggested answer</th></tr></thead><tbody>'+tr+'</tbody></table>'+
+  '<p style="font-size:12px;color:#888;margin:4px 0 0">Accept any wording whose word class matches each slot; the suggested version is one correct option.</p>'+
+  '<h3 class="sec">Exercise 6 — Free production (self-assessment)</h3>'+
+  '<p style="font-size:14px">Self-checklist: <b>'+R.ticks+' / '+EX6_CHECK.length+'</b> ticked · target words used in your writing: <b>'+R.used+' / 10</b> '+(R.used>=6?'✓ (≥6 required)':'— aim for at least 6')+'</p>'+
+  '<div class="diag"><h3>Diagnostic feedback</h3>'+diag+'</div>'+
+  '<p style="font-size:12px;color:#888;margin:10px 0 0">Exercises 4 and 5 are assessed solely for the accuracy of the target word form; overall sentence accuracy should nonetheless be reviewed by the teacher. Exercises 5 and 6 are excluded from the score.</p>';
+  document.getElementById('reportArea').style.display='block';
+}
+
+function printReport(){if(!RESULT){alert('Please grade your answers first.');return;}if(!RESULT.pass){alert('The report unlocks at 65%. Please redo the exercises and grade again.');return;}window.print();}
+
+function downloadReport(){
+  if(!RESULT){alert('Please grade your answers first.');return;}
+  if(!RESULT.pass){alert('The report unlocks at 65%. Please redo the exercises and grade again.');return;}
+  const R=RESULT;const band=gradeBand(R.pct);
+  const tags=Object.keys(R.tagErr).sort((a,b)=>R.tagErr[b]-R.tagErr[a]);
+  const diag=tags.length?('<ul>'+tags.map(tg=>'<li><b>'+(TAG_LABEL[tg]||tg)+'</b>: '+R.tagErr[tg]+'</li>').join('')+'</ul>'):'<p>No error pattern detected.</p>';
+  const rows=R.parts.map(p=>'<tr><td>'+p.name+'</td><td align=center>'+p.s+'/'+p.t+'</td><td align=center>'+Math.round(p.s/p.t*100)+'%</td></tr>').join('');
+  const cmp=R.scored.map(r=>'<tr><td>'+r.ex.replace(/ —.*/,'')+' · '+r.label+'</td><td style="color:'+(r.ok?'#2e7d32':'#c62828')+'">'+(esc(r.your)||'—')+'</td><td>'+esc(r.correct)+'</td><td align=center>'+(r.ok?'✓':'✗')+'</td></tr>').join('');
+  const tr=R.trans.map(r=>'<tr><td><i>'+esc(r.vi)+'</i></td><td>'+(esc(r.your)||'—')+'</td><td>'+esc(r.sug)+'</td></tr>').join('');
+  const html='<!DOCTYPE html><html><head><meta charset=UTF-8><title>Day1 Report - '+esc(R.name)+'</title>'+
+  '<style>body{font-family:Segoe UI,Arial;margin:40px;color:#222}h1,h3{color:#1F3864}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th{background:#2E5496;color:#fff;padding:8px;text-align:left}td{border:1px solid #ccc;padding:7px}.tag{display:inline-block;background:'+band.c+';color:#fff;padding:3px 12px;border-radius:20px;font-weight:700}.box{background:#EEF3FA;border-left:6px solid #C55A11;padding:12px 16px;border-radius:6px}</style></head><body>'+
+  '<h1>Day 1 — Word Form Report</h1>'+
+  '<p><b>'+esc(R.name)+'</b><br>'+esc(R.email)+'<br>'+R.when.toLocaleString()+'</p>'+
+  '<h2>Score: '+R.total+' / '+R.max+' ('+R.pct+'%) &nbsp; <span class="tag">'+band.t+'</span></h2>'+
+  '<table><tr><th>Exercise</th><th>Score</th><th>%</th></tr>'+rows+'<tr style="font-weight:700"><td>TOTAL</td><td align=center>'+R.total+'/'+R.max+'</td><td align=center>'+R.pct+'%</td></tr></table>'+
+  '<h3>Detailed comparison — your answers vs correct answers</h3>'+
+  '<table><tr><th>Item</th><th>Your answer</th><th>Correct answer</th><th>Result</th></tr>'+cmp+'</table>'+
+  '<h3>Exercise 5 — Translation (not scored · suggested answers)</h3>'+
+  '<table><tr><th>Vietnamese</th><th>Your translation</th><th>Suggested answer</th></tr>'+tr+'</table>'+
+  '<h3>Exercise 6 — Free production (self-assessment)</h3><p>Self-checklist: '+R.ticks+' / '+EX6_CHECK.length+' ticked · target words used: '+R.used+' / 10</p>'+
+  '<h3>Diagnostic — error types</h3><div class="box">'+diag+'</div>'+
+  '<p style="font-size:12px;color:#888">Exercises 5 and 6 are excluded from the score. Huong Stella Paradigm · 30-Day Word Form Correction Challenge</p></body></html>';
+  const blob=new Blob([html],{type:'text/html'});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;const safe=(R.name||'student').replace(/[^a-z0-9]+/gi,'_');
+  a.download='Day1_Report_'+safe+'.html';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+function softReset(){document.getElementById('redoArea').style.display='none';window.scrollTo({top:0,behavior:'smooth'});}
+function resetAll(){
+  document.querySelectorAll('input.blank').forEach(i=>{i.value='';i.classList.remove('correct','wrong');});
+  document.querySelectorAll('.corr').forEach(c=>c.textContent='');
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('used'));
+  document.querySelectorAll('.e6c').forEach(c=>c.checked=false);countChecks();
+  document.getElementById('ex6text').value='';
+  document.getElementById('reportArea').style.display='none';
+  document.getElementById('redoArea').style.display='none';
+  document.getElementById('warnMsg').textContent='';
+  RESULT=null;window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
